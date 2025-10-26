@@ -1,0 +1,48 @@
+// prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Tabla de Confederaciones (CONCACAF, CONMEBOL, etc.)
+model Confederacion {
+  id       Int      @id @default(autoincrement())
+  nombre   String   @unique
+  equipos  Equipo[]
+}
+
+// Tabla de Equipos/Selecciones
+model Equipo {
+  id                Int            @id @default(autoincrement())
+  pais              String?         @unique
+  confederacionId   Int
+  confederacion     Confederacion  @relation(fields: [confederacionId], references: [id])
+  campeonatosMundial Int           @default(0)
+  escudoURL         String
+  jugadores         Jugador[]
+  
+  @@map("equipos")
+}
+
+// Tabla de Jugadores
+model Jugador {
+  id         Int     @id @default(autoincrement())
+  nombre     String
+  edad       Int
+  equipoId   Int
+  equipo     Equipo  @relation(fields: [equipoId], references: [id])
+  imagenURL  String
+  dribling   Int     @default(0)
+  velocidad  Int     @default(0)
+  regate     Int     @default(0)
+  tiro       Int     @default(0)
+  defensa    Int     @default(0)
+  pase       Int     @default(0)
+  
+  @@map("jugadores")
+}
